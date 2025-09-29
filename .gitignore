@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+ENV/
+env/
+*.log
+
+# Kafka Logs and Temp Files
+tmp/
+kafka-logs/
+kraft-combined-logs/
+*.lock
+
+# Kafka data directories
+kafka-data/
+
+
+# Docker
+docker-compose.override.yml
+
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/
+*.iml

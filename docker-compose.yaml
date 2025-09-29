@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  kafka:
+    image: confluentinc/cp-kafka:7.8.3
+    container_name: kafka
+    ports:
+      - "9092:9092"   # Kafka client connections
+      - "9093:9093"   # Controller connections (KRaft mode)
+
+    environment:
+      # --- KRaft mode (no Zookeeper) ---
+      KAFKA_KRAFT_MODE: 'true'
+
+      # Unique cluster ID (can be any valid Base64 UUID, must stay the same across restarts)
+      CLUSTER_ID: '1L6g7nGhU-e59uHGGY-4'
+
+      # Node ID for this broker
+      KAFKA_NODE_ID: 1
+
+      # Roles for this node (broker + controller since it's single-node)
+      KAFKA_PROCESS_ROLES: broker,controller
+
+      # Define the controller quorum (this single node acts as controller at port 9093)
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+
+      # Replication factor for internal topics (must be 1 in single-node setup)
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+      # --- Networking ---
+      # Listeners:
+      # - PLAINTEXT: for clients (mapped to localhost:9092 outside container)
+      # - CONTROLLER: for controller quorum (not exposed to host)
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+
+      # How the broker advertises itself to clients
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+
+      # Controller listener name (must match one defined in KAFKA_LISTENERS)
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+
+      # --- Data logs directory ---
+      # Kafka log directory inside container (KRaft mode default)
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+
+    volumes:
+      # Bind mount local folder to Kafka logs so you can browse data on host
+      - ./kafka-data:/tmp/kraft-combined-logs
+
+# No named volumes needed since we use bind mount (logs visible in ./kafka-data)
